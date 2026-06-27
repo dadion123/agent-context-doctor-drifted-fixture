@@ -1,0 +1,7 @@
+---
+description: Fixture Cursor rule with no documented role split.
+globs:
+  - "**/*"
+---
+
+Prefer small edits.

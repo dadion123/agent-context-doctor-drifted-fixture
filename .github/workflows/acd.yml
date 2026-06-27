@@ -1,0 +1,41 @@
+name: Agent Context Doctor Drift Evidence
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  acd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Agent Context Doctor
+        id: acd
+        continue-on-error: true
+        uses: dadion123/agent-context-doctor@v0.2.0
+        with:
+          path: "."
+          min-score: "95"
+          locale: "ja"
+          sarif: "true"
+          sarif-output: "agent-context-doctor.sarif"
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: agent-context-doctor.sarif
+
+      - name: Keep fixture intentionally failing
+        if: steps.acd.outcome == 'failure'
+        run: |
+          echo "Agent Context Doctor found intentional drift. This fixture is expected to fail."
+          exit 1
